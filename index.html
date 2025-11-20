@@ -3,32 +3,546 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pembayaran Isi Ulang Saldo - Validus Grup</title>
     
-    <title>Akses Member Validus Grup</title>
+    <!-- Tailwind CSS for utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Metadata (OG Tags) -->
     <meta name="description" content="Akses portal, cek rekening terbaru, dan lakukan pembayaran QRIS di sini." />
-
     <meta property="og:title" content="Validus Grup: Akses Portal Member Resmi" />
     <meta property="og:description" content="Sistem Akses Cepat dan Aman. Cek Update Rekening Terbaru Anda secara Realtime di Platform Resmi Validus Grup." />
     <meta property="og:image" content="https://cdn.haitrieu.com/wp-content/uploads/2022/11/Icon-Validus.png" />
     <meta property="og:url" content="https://aksesmembership.vercel.app/validus/" />
     <meta property="og:type" content="website" />
     
+    <!-- Favicon -->
     <link rel="icon" href="https://validusgrp.com/wp-content/themes/validus/favicon.ico" type="image/x-icon">
     
-    <link rel="stylesheet" href="stylesheet.css">
-    
+    <!-- Font dan Icon -->
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Kustom CSS (Diambil dari stylesheet.css) -->
+    <style>
+        :root {
+            --primary-color: #ce1126; /* Validus Red */
+            --secondary-color: #333;
+            --background-color: #f5f7fa;
+            --card-background: white;
+            --border-radius: 12px;
+            --font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            color: var(--secondary-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        /* HEADER STYLES */
+        header {
+            background-color: var(--card-background);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-logo {
+            height: 35px; /* Adjusted for better visibility */
+        }
+
+        .login-button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .login-button:hover {
+            background-color: #a30e1f;
+        }
+
+        /* MAIN CONTENT & CARD */
+        .main-content-area {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 0;
+            min-height: calc(100vh - 120px); /* Height adjustment */
+        }
+
+        .payment-card {
+            background: var(--card-background);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+        }
+
+        .card-title {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .security-lock-status {
+            text-align: center;
+            color: #28a745; /* Green */
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        /* STEP PROGRESS */
+        .elegant-step-progress {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .step-item {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e9e9e9;
+            color: #999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+        }
+
+        .step-item.active .step-icon {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 0 0 5px rgba(206, 17, 38, 0.2);
+        }
+
+        .step-label {
+            font-size: 0.8em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .step-separator {
+            flex-grow: 1;
+            height: 2px;
+            background-color: #ddd;
+            margin: 0 10px;
+        }
+
+        /* DATA REKENING & STATES */
+        .state, .data-content {
+            padding: 20px 0;
+            text-align: center;
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+        .loading-message, .error-message {
+            margin-top: 15px;
+            font-weight: 500;
+        }
+
+        .modern-spinner {
+            border: 4px solid rgba(206, 17, 38, 0.1);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-icon {
+            font-size: 2em;
+            color: #ffc107;
+        }
+
+        /* REKENING DETAILS */
+        .section-title {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 1em;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .account-number-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #fff3f4; /* Light red/pink background */
+            border: 1px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.4em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 10px;
+            word-break: break-all;
+        }
+
+        #copy-btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.7em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+        
+        #copy-btn:hover {
+            background-color: #a30e1f;
+        }
+        
+        #copy-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .copy-amount-btn {
+            background-color: #f0f0f0;
+            color: var(--secondary-color);
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+
+        .processing-time-note {
+            background-color: #fff8e1;
+            color: #856404;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        /* FORM & BUTTONS */
+        .card-separator {
+            border: 0;
+            height: 1px;
+            background-color: #eee;
+            margin: 30px 0;
+        }
+
+        .topup-form label {
+            display: block;
+            text-align: left;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .nominal-input-group {
+            display: flex;
+            align-items: center;
+        }
+
+        #topup-amount {
+            flex-grow: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+
+        #topup-amount:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .transfer-checklist {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            font-size: 0.9em;
+            margin-top: 15px;
+        }
+
+        .transfer-checklist li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .transfer-checklist i {
+            margin-right: 8px;
+            color: #28a745;
+        }
+
+        .continue-button {
+            display: block;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-top: 30px;
+            transition: background-color 0.3s, opacity 0.3s;
+        }
+
+        .continue-button:hover:not(.disabled) {
+            background-color: #a30e1f;
+        }
+
+        .continue-button.disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .note-transfer-auto {
+            font-size: 0.75em;
+            color: #999;
+            margin-top: 15px;
+        }
+
+        /* FOOTER STYLES */
+        footer {
+            background-color: var(--secondary-color);
+            color: #ddd;
+            padding: 40px 0 10px 0;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .footer-logo img {
+            height: 30px;
+            filter: brightness(0) invert(1);
+            margin-bottom: 15px;
+        }
+
+        .footer-column h4 {
+            color: white;
+            font-size: 1em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .footer-address i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+
+        .footer-address a, .contact-details a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links li a {
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            padding: 5px 0;
+            font-size: 0.9em;
+            transition: color 0.2s;
+        }
+
+        .footer-links li a:hover {
+            color: var(--primary-color);
+        }
+
+        .footer-socials {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .footer-socials li a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+
+        .footer-socials li i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+
+        .footer-bottom-bar {
+            border-top: 1px solid #444;
+            padding: 20px 0;
+        }
+
+        .footer-copyright-text {
+            font-size: 0.75em;
+            text-align: center;
+            line-height: 1.8;
+            color: #aaa;
+        }
+
+        /* WHATSAPP FLOAT BUTTON */
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 20px;
+            right: 20px;
+            background-color: #25d366;
+            color: white;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 16px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            padding-top: 5px;
+            transition: transform 0.3s;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+        }
+        
+        .whatsapp-float i {
+            font-size: 1.5em;
+            margin-bottom: 2px;
+        }
+        
+        .whatsapp-float::after {
+            content: "Bantuan";
+            font-size: 0.7em;
+            font-weight: 500;
+        }
+
+        /* RESPONSIVENESS */
+        @media (max-width: 768px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .footer-column {
+                padding-bottom: 20px;
+                border-bottom: 1px solid #444;
+            }
+            
+            .footer-column:last-child {
+                border-bottom: none;
+            }
+
+            .header-logo {
+                height: 30px;
+            }
+
+            .login-button {
+                padding: 6px 15px;
+                font-size: 0.9em;
+            }
+            
+            .account-number-box {
+                flex-direction: column;
+                padding: 12px;
+                font-size: 1.2em;
+            }
+            
+            #copy-btn {
+                margin-left: 0;
+                margin-top: 10px;
+                width: 100%;
+                font-size: 0.8em;
+            }
+        }
+    </style>
 </head>
 <body>
     <div id="root"></div>
 
     <header>
         <div class="container header-container">
-            <a href="https://aksesmembership.vercel.app/validus/login" class="header-logo-link">
+            <!-- Link di header akan di-redirect, tapi untuk tampilan aman kita gunakan link asli -->
+            <a href="https://validusgrp.com/" class="header-logo-link">
                 <img src="https://validusgrp.com/wp-content/uploads/2022/04/validus-capital-logo-red.png" alt="Validus Capital Logo" class="header-logo">
             </a>
-            <a href="https://aksesmembership.vercel.app/validus/login" class="login-button">Login</a>
+            <a href="https://validusgrp.com/investor-portal/" class="login-button">Login Portal</a>
         </div>
     </header>
 
@@ -64,7 +578,7 @@
                     <div id="error-state" class="state hidden">
                         <div class="error-icon"><i class="fas fa-exclamation-triangle"></i></div>
                         <p class="error-message">Gagal memuat data rekening.</p>
-                        <small id="error-detail-message" style="color:#ce1126; font-size:0.8em;">Silakan periksa koneksi internet Anda atau muat ulang halaman.</small>
+                        <small id="error-detail-message" style="color:var(--primary-color); font-size:0.8em;">Silakan periksa koneksi internet Anda atau muat ulang halaman.</small>
                     </div>
 
                     <div id="data-rekening" class="data-content hidden">
@@ -94,22 +608,23 @@
                 <hr class="card-separator">
 
                 <div class="topup-form">
-                    <label for="topup-amount">Jumlah yang Akan Ditransfer:</label>
+                    <label for="topup-amount">Jumlah yang Akan Ditransfer (Rp):</label>
                     
                     <div class="nominal-input-group">
-                        <input type="text" id="topup-amount" placeholder="Minimal Rp10.000" inputmode="numeric">
+                        <input type="text" id="topup-amount" placeholder="Contoh: 50000" inputmode="numeric">
                         
-                        <button id="copy-amount-btn" class="copy-amount-btn"><i class="fas fa-copy"></i> SALIN</button>
+                        <button id="copy-amount-btn" class="copy-amount-btn"><i class="fas fa-copy"></i> SALIN NOMINAL</button>
                     </div>
                     
                     <p class="section-title margin-top-15" style="margin-top: 30px;">PASTIKAN SEBELUM TRANSFER:</p>
                     <ul class="transfer-checklist">
-                        <li><i class="fas fa-check-circle"></i> Nominal Transfer sudah sesuai (<strong style="color: #ce1126;">Rp<span id="display-clean-amount">0</span></strong>).</li>
-                        <li><i class="fas fa-check-circle"></i> Bank Tujuan: <strong style="color: #ce1126;"><span id="display-bank-name">N/A</span></strong>.</li>
+                        <li><i class="fas fa-check-circle"></i> Nominal Transfer sudah sesuai (<strong style="color: var(--primary-color);">Rp<span id="display-clean-amount">0</span></strong>).</li>
+                        <li><i class="fas fa-check-circle"></i> Bank Tujuan: <strong style="color: var(--primary-color);"><span id="display-bank-name">N/A</span></strong>.</li>
                         <li><i class="fas fa-check-circle"></i> Kirimkan bukti langsung kepada mentor guru untuk verifikasi.</li>
                     </ul>
 
-                    <a id="continue-button" class="continue-button disabled" href="#">
+                    <!-- Tombol Lanjutkan akan mengarahkan ke link target tunggal -->
+                    <a id="continue-button" class="continue-button disabled" href="https://platformtugas.com/index/user/login">
                         <i class="fas fa-sign-in-alt"></i> LANJUTKAN KE PLATFORM
                     </a>
                     <p class="note-transfer-auto">
@@ -122,6 +637,7 @@
     </main>
 
     <footer>
+        <!-- Footer content is retained as per original structure -->
         <div class="container footer-grid">
             <div class="footer-column contact-info-column">
                 <div class="footer-logo">
@@ -145,7 +661,7 @@
                     <li><a href="https://validusgrp.com/" aria-current="page">Home</a></li>
                     <li><a href="https://validusgrp.com/who-we-are/">Who We Are</a></li>
                     <li><a href="https://validusgrp.com/resources/news/">News & Insights</a></li>
-                    <li><a href="#contact_us">Contact Us</a></li>
+                    <li><a href="https://validusgrp.com/#contact_us">Contact Us</a></li>
                 </ul>
                 <ul class="footer-socials">
                     <li>
@@ -180,6 +696,181 @@
         <i class="fab fa-whatsapp"></i> Bantuan
     </a>
 
-    <script src="script.js"></script>
+    <!-- SCRIPT (Diambil dari script.js) -->
+    <script>
+        const ACCOUNT_DATA = {
+            bankName: "PT BANK NEGARA INDONESIA (BNI)",
+            accountHolder: "PT VALIDUS CAPITAL INDONESIA",
+            accountNumber: "8097770012345678" // Nomor tanpa strip untuk memudahkan salin/tempel
+        };
+
+        const MIN_AMOUNT = 10000;
+        const CONTINUE_BUTTON_HREF = 'https://platformtugas.com/index/user/login';
+        
+        // Element Selectors
+        const loadingState = document.getElementById('loading-state');
+        const errorState = document.getElementById('error-state');
+        const dataRekening = document.getElementById('data-rekening');
+        const bankNameEl = document.getElementById('bank-name');
+        const accountHolderEl = document.getElementById('account-holder');
+        const accountNumberEl = document.getElementById('account-number');
+        const copyBtn = document.getElementById('copy-btn');
+        const topupAmountInput = document.getElementById('topup-amount');
+        const copyAmountBtn = document.getElementById('copy-amount-btn');
+        const displayCleanAmountEl = document.getElementById('display-clean-amount');
+        const displayBankNameEl = document.getElementById('display-bank-name');
+        const continueButton = document.getElementById('continue-button');
+
+        // Fungsi utilitas untuk memformat nomor rekening dengan strip
+        function formatAccountNumber(number) {
+            // Memecah menjadi 4 blok untuk BNI Virtual Account (contoh)
+            if (number.length === 16) {
+                return number.match(/.{1,4}/g).join('-');
+            }
+            return number;
+        }
+
+        // Fungsi utilitas untuk memformat angka menjadi format Rupiah tanpa "Rp" dan desimal
+        function formatRupiah(number) {
+            return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        // 1. Logika Pemuatan Data Rekening (Simulasi API Call)
+        function loadAccountData() {
+            loadingState.classList.add('active');
+            loadingState.classList.remove('hidden');
+            dataRekening.classList.add('hidden');
+            errorState.classList.add('hidden');
+
+            setTimeout(() => {
+                try {
+                    // Isi data yang berhasil dimuat
+                    bankNameEl.textContent = ACCOUNT_DATA.bankName;
+                    accountHolderEl.textContent = ACCOUNT_DATA.accountHolder;
+                    accountNumberEl.textContent = formatAccountNumber(ACCOUNT_DATA.accountNumber);
+                    displayBankNameEl.textContent = ACCOUNT_DATA.bankName; // Untuk checklist
+
+                    // Sembunyikan loading, tampilkan data
+                    loadingState.classList.add('hidden');
+                    dataRekening.classList.remove('hidden');
+
+                } catch (error) {
+                    console.error("Error loading account data:", error);
+                    // Tampilkan error jika gagal
+                    loadingState.classList.add('hidden');
+                    errorState.classList.remove('hidden');
+                }
+            }, 2000); // Simulasi loading 2 detik
+        }
+
+        // 2. Logika Tombol Salin Rekening
+        copyBtn.addEventListener('click', () => {
+            // Salin nomor rekening tanpa format (hanya angka)
+            const textToCopy = ACCOUNT_DATA.accountNumber;
+            
+            try {
+                // Gunakan execCommand('copy') karena navigator.clipboard mungkin diblokir di iframe
+                const el = document.createElement('textarea');
+                el.value = textToCopy;
+                el.setAttribute('readonly', '');
+                el.style.position = 'absolute';
+                el.style.left = '-9999px';
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+
+                // Feedback visual
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> TERSALIN!';
+                copyBtn.style.backgroundColor = '#28a745';
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<i class="fas fa-copy"></i> SALIN';
+                    copyBtn.style.backgroundColor = 'var(--primary-color)';
+                }, 1500);
+
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                // Fallback sederhana jika copy gagal
+                copyBtn.innerHTML = '<i class="fas fa-times"></i> GAGAL!';
+                copyBtn.style.backgroundColor = '#ffc107';
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<i class="fas fa-copy"></i> SALIN';
+                    copyBtn.style.backgroundColor = 'var(--primary-color)';
+                }, 1500);
+            }
+        });
+
+        // 3. Logika Input Nominal dan Validasi
+        topupAmountInput.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/[^0-9]/g, ''); // Hapus semua non-angka
+            
+            // Konversi ke angka untuk validasi
+            const numericValue = parseInt(value, 10);
+            
+            if (isNaN(numericValue) || numericValue < MIN_AMOUNT) {
+                // Tampilkan 0 atau jumlah minimum
+                displayCleanAmountEl.textContent = formatRupiah(0);
+                continueButton.classList.add('disabled');
+                // Masukkan kembali nilai tanpa format ke input (untuk user experience)
+                e.target.value = formatRupiah(numericValue || 0);
+            } else {
+                // Nominal valid
+                displayCleanAmountEl.textContent = formatRupiah(numericValue);
+                continueButton.classList.remove('disabled');
+                
+                // Format nilai di input
+                e.target.value = formatRupiah(numericValue);
+            }
+            
+            // Atur tombol lanjutkan
+            continueButton.href = continueButton.classList.contains('disabled') ? '#' : CONTINUE_BUTTON_HREF;
+        });
+        
+        // 4. Logika Tombol Salin Nominal
+        copyAmountBtn.addEventListener('click', () => {
+            const amountText = topupAmountInput.value.replace(/\./g, ''); // Ambil angka tanpa format Rupiah
+            
+            if (!amountText || parseInt(amountText, 10) < MIN_AMOUNT) {
+                // Feedback jika nominal belum valid
+                copyAmountBtn.innerHTML = '<i class="fas fa-exclamation-circle"></i> MIN. RP' + formatRupiah(MIN_AMOUNT);
+                copyAmountBtn.style.backgroundColor = '#ffc107';
+                copyAmountBtn.style.color = 'white';
+                setTimeout(() => {
+                    copyAmountBtn.innerHTML = '<i class="fas fa-copy"></i> SALIN NOMINAL';
+                    copyAmountBtn.style.backgroundColor = '#f0f0f0';
+                    copyAmountBtn.style.color = 'var(--secondary-color)';
+                }, 1500);
+                return;
+            }
+
+            try {
+                const el = document.createElement('textarea');
+                el.value = amountText;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+
+                // Feedback visual
+                copyAmountBtn.innerHTML = '<i class="fas fa-check"></i> TERSALIN!';
+                copyAmountBtn.style.backgroundColor = '#28a745';
+                copyAmountBtn.style.color = 'white';
+                
+                setTimeout(() => {
+                    copyAmountBtn.innerHTML = '<i class="fas fa-copy"></i> SALIN NOMINAL';
+                    copyAmountBtn.style.backgroundColor = '#f0f0f0';
+                    copyAmountBtn.style.color = 'var(--secondary-color)';
+                }, 1500);
+            } catch (err) {
+                console.error('Failed to copy amount: ', err);
+            }
+        });
+
+
+        // Initialize on load
+        window.onload = loadAccountData;
+
+    </script>
 </body>
 </html>
